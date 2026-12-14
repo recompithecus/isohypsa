@@ -10,7 +10,7 @@ edition = "2024"
 env_logger = "0.11"
 image = { version = "0.25" }
 maplibre_native = { path = "../..", features = ["wgpu"] }
-slint = { version = "1.17.0", features = ["backend-android-activity-06", "renderer-femtovg-wgpu", "unstable-wgpu-29", "compat-1-2"] }
+slint = { version = "~1.19", features = ["backend-android-activity-06", "renderer-femtovg-wgpu", "unstable-wgpu-30", "compat-1-2"] }
 
 [build-dependencies]
-slint-build = { version = "1.17.0" }
+slint-build = { version = "~1.19" }

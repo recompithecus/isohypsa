@@ -46,7 +46,7 @@ pub fn init(
                         eprintln!("graphics re-setup after teardown is unsupported");
                         return;
                     }
-                    let slint::GraphicsAPI::WGPU29 { device, queue, .. } = graphics_api else {
+                    let slint::GraphicsAPI::WGPU30 { device, queue, .. } = graphics_api else {
                         return;
                     };
                     let ui = ui_weak.upgrade().unwrap();
