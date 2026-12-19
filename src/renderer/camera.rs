@@ -73,6 +73,24 @@ impl CameraUpdate {
         self
     }
 
+    /// Returns the center if supplied by this camera update.
+    #[must_use]
+    pub fn center_value(&self) -> Option<LatLng> {
+        self.options.has_center.then_some(self.options.center)
+    }
+
+    /// Returns the zoom if supplied by this camera update.
+    #[must_use]
+    pub fn zoom_value(&self) -> Option<f64> {
+        self.options.has_zoom.then_some(self.options.zoom)
+    }
+
+    /// Returns the padding if supplied by this camera update.
+    #[must_use]
+    pub fn padding_value(&self) -> Option<EdgeInsets> {
+        self.options.has_padding.then_some(self.options.padding)
+    }
+
     pub(crate) fn from_camera_options(options: FfiCameraOptions) -> Self {
         Self { options }
     }
