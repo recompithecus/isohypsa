@@ -601,15 +601,21 @@ fn build_local(
     }
     println!("cargo:rerun-if-changed={}", maplibre_native_dir.as_os_str().to_str().unwrap());
 
-    // Update submodules
-    submodule_update(&maplibre_native_dir)?;
-
-    let mut config = cmake::Config::new(maplibre_native_dir.clone());
-    config.build_target(TARGET_NAME);
+    // A package manager can supply the same CMake build tree for every consumer.
+    println!("cargo:rerun-if-env-changed=MLN_CMAKE_OUTPUT");
     let api = GraphicsApi::from_selected_features();
-    configure_local_build(&mut config, api, amalgam_lib, target_os);
+    let dest = if let Some(tree) = env::var_os("MLN_CMAKE_OUTPUT") {
+        PathBuf::from(tree)
+    } else {
+        // Update submodules
+        submodule_update(&maplibre_native_dir)?;
 
-    let dest = config.build();
+        let mut config = cmake::Config::new(maplibre_native_dir.clone());
+        config.build_target(TARGET_NAME);
+        configure_local_build(&mut config, api, amalgam_lib, target_os);
+
+        config.build()
+    };
     println!("cargo:rustc-link-search=native={}", dest.join("build").display());
     println!(
         "cargo:rustc-link-search=native={}",

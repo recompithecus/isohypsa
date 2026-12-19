@@ -69,6 +69,11 @@ fn download_webgpu_header() -> String {
     let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
 
     let file = out_path.join("webgpu.h");
+    println!("cargo:rerun-if-env-changed=WEBGPU_HEADER");
+    if let Some(header) = env::var_os("WEBGPU_HEADER") {
+        fs::copy(header, &file).expect("Unable to read supplied webgpu.h");
+        assert_eq!(sha256::try_digest(&file).unwrap(), WEBGPU_H_SHA256_SUM);
+    }
     if !sha256::try_digest(&file).is_ok_and(|sum| sum == WEBGPU_H_SHA256_SUM) {
         fs::create_dir_all(out_path.clone()).expect("Failed to create output directory");
         let mut downloader = Downloader::builder()
