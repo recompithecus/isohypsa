@@ -9,7 +9,6 @@ const WEBGPU_H_SHA256_SUM: &str =
 
 fn main() {
     println!("cargo:rerun-if-changed=wgpu.h");
-    println!("cargo:rerun-if-changed=dep/webgpu-headers/webgpu.h");
 
     let webgpu_h_download_dir = download_webgpu_header();
 
