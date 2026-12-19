@@ -599,7 +599,6 @@ fn build_local(
         println!("cargo:warning=Cloning maplibre-native.");
         clone_repository(respository_dir, name, MLN_REPOSITORY_URL, MLN_COMMIT)?;
     }
-    println!("cargo:rerun-if-changed={}", maplibre_native_dir.as_os_str().to_str().unwrap());
 
     // A package manager can supply the same CMake build tree for every consumer.
     println!("cargo:rerun-if-env-changed=MLN_CMAKE_OUTPUT");
