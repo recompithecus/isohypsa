@@ -376,7 +376,7 @@ pub unsafe extern "C" fn wgpuBufferGetMappedRange(
     let buffer_ref = unsafe { buffer.as_ref().expect("Invalid buffer") };
     let offset_u64 = u64::try_from(offset).expect("offset does not fit in u64");
 
-    let mut view = if size == usize::MAX {
+    let view = if size == usize::MAX {
         buffer_ref.0.slice(offset_u64..).get_mapped_range_mut()
     } else {
         let size_u64 = u64::try_from(size).expect("size does not fit in u64");
@@ -384,6 +384,7 @@ pub unsafe extern "C" fn wgpuBufferGetMappedRange(
         buffer_ref.0.slice(offset_u64..end).get_mapped_range_mut()
     };
 
+    let mut view = view.expect("mapped range");
     let ptr = view.slice(..).as_raw_element_ptr().as_ptr().cast();
     mapped_buffer_views()
         .lock()
@@ -1241,7 +1242,7 @@ pub unsafe extern "C" fn wgpuDeviceCreateRenderPipeline(
         vertex: wgpu::VertexState {
             module: &vertex_module.0,
             entry_point: vertex_entry_point,
-            buffers: &vertex_buffers,
+            buffers: &vertex_buffers.into_iter().map(Some).collect::<Vec<_>>(),
             compilation_options: Default::default(),
         },
         primitive: wgpu::PrimitiveState {
@@ -2339,6 +2340,7 @@ pub unsafe extern "C" fn wgpuTextureCreateView(
         mip_level_count: None,
         base_array_layer: 0,
         array_layer_count: None,
+        swizzle: Default::default(),
     };
     let wgpu_desc = match unsafe { descriptor.as_ref() } {
         Some(d) => conv::texture_view_descriptor(d),
